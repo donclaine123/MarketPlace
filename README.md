@@ -57,6 +57,21 @@ The script saves the one-time secret locally without printing it and refuses dup
 
 Test the public site with an onboarded seller, fresh listing and test card. Confirm `orders.status=paid`, `platform_fee`, connected account, and `listings.sold_at` in Supabase. Leave another unsold listing for the reviewer.
 
+## Supabase health check
+
+Run [supabase-health.sql](./supabase-health.sql) once in the Marketplace project's Supabase SQL Editor. It exposes one read-only boolean through the publishable key; it does not change access to listings, messages, sellers or orders. Resume the project first if it is paused.
+
+In the MarketPlace GitHub repository, add these **Actions repository variables**:
+
+| Variable | Value from the local environment file |
+| --- | --- |
+| SUPABASE_URL | SUPABASE_URL |
+| SUPABASE_PUBLISHABLE_KEY | SUPABASE_PUBLISHABLE_KEY |
+
+The [health workflow](./.github/workflows/supabase-health.yml) runs every eight hours at minute 17 UTC and supports a manual run from **Actions → Supabase health check → Run workflow**. It uses only the publishable key and fails if the health row cannot be read. No Supabase server secret is needed.
+
+A successful request confirms database connectivity and provides activity; it does not guarantee a Free project will never pause. GitHub schedules can be delayed, and scheduled workflows in public repositories are disabled after 60 days without repository activity. See [Supabase's pause policy](https://supabase.com/kb/faqs/platform/free-project-pausing) and [GitHub's schedule rules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+
 ## Checks and limits
 
 Run `npm.cmd run typecheck`, `npm.cmd run lint`, and `npm.cmd run build`.
